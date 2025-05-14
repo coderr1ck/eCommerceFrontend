@@ -1,0 +1,12 @@
+export const REQ_METHOD_GET = 'GET';
+export const REQ_METHOD_PUT = 'PUT';
+export const REQ_METHOD_POST = 'POST';
+export const REQ_METHOD_DELETE = 'DELETE';
+
+export const LOGIN_URL = 'api/auth/login';
+export const SIGNUP_URL = 'api/auth/signup';
+export const FORGOT_PASS_URL = 'api/auth/forgot-password-code';
+export const VERIFY_PASS_CODE_URL = 'api/auth/verify-forgot-password-code';
+export const RESET_PASS_URL = 'api/auth/reset-password';
+
+export const ERROR_RESPONSE = 'Something went wrong';

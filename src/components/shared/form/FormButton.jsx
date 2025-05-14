@@ -1,0 +1,15 @@
+import React from 'react'
+import Loader from './SpinningLoader'
+const Button = ({text ="Default",type,status,beforeIcon}) => {
+  // we can also have style considerations and loader components as per our needs
+  return ( 
+    <button className="block bg-black text-white rounded-md px-4 py-2 my-5 cursor-pointer" type={type} >
+      <div className='flex flex-row items-center justify-center gap-2'>
+      {(beforeIcon) && beforeIcon }
+      {(status) ? <Loader/> : <div>{text}</div>}
+      </div>
+      </button>
+  )
+}
+
+export default Button
