@@ -17,10 +17,10 @@ const ProductFilterPage = () => {
     const [sortBy,setsortBy] = useState(null);
 
     const  get_data = async (currentPage,categoryVal) =>{
-        const data =await get_data_api("api/products/?page="+currentPage+"&search="+search+"&price="+price+"&sort="+sortBy+"&category="+categoryVal); 
+        // const data =await get_data_api("api/products/?page="+currentPage+"&search="+search+"&price="+price+"&sort="+sortBy+"&category="+categoryVal); 
         // alert(data?.results);
-        await setTotalPages(Math.ceil(data?.count / 20));
-        await setItems(data?.results);
+        // await setTotalPages(Math.ceil(data?.count / 20));
+        // await setItems(data?.results);
 
     } 
     const  get_Category_data = async () =>{
@@ -53,7 +53,7 @@ const ProductFilterPage = () => {
   return (
 <main className="relative">
   {console.log("Search Keyword:",search)}
-  <FilterHead searchKeyword={search}/>
+  {/* <FilterHead searchKeyword={search}/> */}
   {/* <FilterHead2/> */}
   <section class="px-6 hidden md:block sticky top-0 z-10"  key={2}>
         <div class="flex flex-row h-12  bg-base-300 items-center justify-between  pt-2 px-6">

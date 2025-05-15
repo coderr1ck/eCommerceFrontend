@@ -1,14 +1,9 @@
 
 // footer.config.js
-
-import { MdOutlineShoppingCart } from "react-icons/md";
+import { brandConfig } from "../../utils/form-config/brandConfig";
 
 const footerConfig = {
-  brand: {
-    title: 'Clothify',
-    icon: <MdOutlineShoppingCart/>,
-    tagline: '# Shopping made easy .',
-  },
+  brand: brandConfig,
   sections: [
     {
       title: 'Services',
@@ -38,11 +33,11 @@ const Footer = () => {
           </h1>
           <p className="font-semibold text-xl pb-4"># Shopping made easy .</p>
         </aside>
-        {footerConfig?.sections?.map((section)=>{
-         return <nav>
+        {footerConfig?.sections?.map((section,idx)=>{
+         return <nav key={idx}>
           <h6 className="footer-title">{section?.title}</h6>
-            {section?.links?.map((link)=>
-            <a className="link link-hover">{link}</a>
+            {section?.links?.map((link,idx)=>
+            <a key={idx} className="link link-hover">{link}</a>
             )}
           </nav>
         })}

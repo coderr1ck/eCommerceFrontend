@@ -15,7 +15,7 @@ const HomePage=()=>{
         await setProduct(res?.data);
     } 
     useEffect(()=>{
-       get_data();
+       get_data();  
        console.log(products);
     },[])
     return(
@@ -23,8 +23,8 @@ const HomePage=()=>{
             <HeroSection/>
             <CategoryCard/>
             {/* <BannerComponent/> */}
-        <section className="md:px-20 gap-y-8 h-max w-screen max-w-screen-xl grid lg:grid-cols-4 grid-rows-auto md:grid-cols-2  place-items-center py-16 ">
-            <h1 className="col-span-4 text-[38px] font-semibold font-[Jost]">OUR TRENDY <span className="font-bold">PRODUCTS</span></h1>
+        <section className="gap-y-8 w-full max-w-screen-xl grid grid-cols-2 row-span-auto place-items-center py-16 md:gap-x-8 md:px-20 md:grid-cols-3  lg:grid-cols-4 ">
+            <h1 className="col-span-full text-xl md:text-[38px] font-semibold font-[Jost]">OUR TRENDY <span className="font-bold">PRODUCTS</span></h1>
             { Array.isArray(products) && products.length > 0 ? products.map((prod)=>{
                 return <ProductCard  key={prod.id} item={prod}/>
             }) : <h1>Loading..</h1>
