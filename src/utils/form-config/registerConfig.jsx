@@ -22,6 +22,7 @@ export const SIGNUP_CONFIG = {
             ],
             links:[
                 {
+                key:6,
                 element : <div className='font-semibold text-md text-gray-500 '>Already have an account?<span className='text-blue-500 hover:opacity-70 hover:underline'> Sign in.</span></div>,
                 link:'/login'
                 }

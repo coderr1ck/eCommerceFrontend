@@ -6,13 +6,13 @@ import InputBox from "../../components/shared/form/InputBox";
 import FormButton from "../../components/shared/form/FormButton";
 import {SIGNUP_URL} from "../../utils/requestConfig";
 import { SIGNUP_VALIDATION_CONFIG } from "../../utils/form-validators/authValidators";
-import { REQ_METHOD_POST } from "../../utils/requestConfig";
 import ActionLink from "../../components/shared/form/ActionLink";
-// import { get_registration_token } from '../utils/helper';
+import authApi from "../../services/authApi";
 
 const RegisterPage = () =>{
-    
-  const redirectTo = '/'
+ 
+  const signup = (reqData)=>authApi.post(SIGNUP_URL,reqData);
+  const redirectTo = '/login';
   const redirectWithData = false;  
   const {errorState,setErrorState,formData,setFormData,isSubmitting,handleFormSubmit} = useFormState(SIGNUP_CONFIG?.formState,{});
   if(!SIGNUP_CONFIG) return null; 
@@ -39,7 +39,7 @@ const RegisterPage = () =>{
                             (e)=>{
                                 e.preventDefault();
                                 try{
-                                handleFormSubmit(SIGNUP_URL,REQ_METHOD_POST,formData,SIGNUP_VALIDATION_CONFIG,redirectTo,redirectWithData);
+                                handleFormSubmit(signup,formData,SIGNUP_VALIDATION_CONFIG,redirectTo,redirectWithData);
                                 }catch(err){
                                 console.log(err);
                                 }

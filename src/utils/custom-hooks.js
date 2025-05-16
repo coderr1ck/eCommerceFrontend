@@ -1,10 +1,5 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
-import api from '../services/api';
-import { REQ_METHOD_PUT } from "./requestConfig";
-import { REQ_METHOD_GET } from "./requestConfig";
-import { REQ_METHOD_POST } from "./requestConfig";
-import { REQ_METHOD_DELETE } from "./requestConfig";
 import { ERROR_RESPONSE } from "./requestConfig";
 import { useNavigate } from "react-router-dom";
 
@@ -62,8 +57,9 @@ export function useFormState(formInitialStateConfig,formErrorStateConfig){
     }
 }
 
-    async function handleFormSubmit(reqURL,reqMethod,reqData,validationConfig,redirectTo,redirectWithData){
+    async function handleFormSubmit(method,reqData,validationConfig,redirectTo,redirectWithData){
         let isValid = false;
+        console.log(method);
         console.log(reqData);
         try{
             setIsSubmitting(true);
@@ -79,7 +75,13 @@ export function useFormState(formInitialStateConfig,formErrorStateConfig){
             }else{
                 console.log("EMPTY VALIDATION CONFIG : "+validationConfig);
             }
-            const res = await callApi(reqURL,reqMethod,reqData);
+            let res = null;
+            try{
+                res = await method(reqData);
+            }catch(err){
+                console.log(err);
+                res = err;
+            }
             if(res && res.status === 200){
                 toast.success(res?.data?.success[0]?.msg);
                 // redirect to logic (modify this as per needs)
@@ -112,33 +114,33 @@ export function useFormState(formInitialStateConfig,formErrorStateConfig){
 //   Custom async method than can be used to make api call with payload by
 //  specifying method and url (easy for doing crud operatios);
 // since it uses axios so any response except 200 is falls in catch block so we also that as response.
-  export async function callApi(reqURL,reqMethod,reqData){
-    try{
-        let apiResponse = null;
-        if(reqMethod && reqURL){
-            if(reqMethod === REQ_METHOD_GET){
-                apiResponse = await api.get(reqURL);
-            }else if(reqMethod === REQ_METHOD_POST){
-                if(reqData && Object.keys(reqData).length > 0){
-                    apiResponse= await api.post(reqURL,reqData);
-                }else{
-                    console.log("POST DATA NOT PROVIDED");
-                }
-            }else if(reqMethod === REQ_METHOD_PUT){
-                if(reqData && Object.keys(reqData).length > 0){
-                    apiResponse = await api.put(reqURL,reqData);
-                }else{
-                    console.log("PUT DATA NOT PROVIDED");
-                }
-            }else if(reqMethod === REQ_METHOD_DELETE){
-                apiResponse = await api.delete(reqURL);
-            }else{
-                console.log(reqMethod,reqURL,reqData);
-            }
-        }
-        return apiResponse;
-    }catch(err){
-        console.log(err);
-        return err;
-    }
-  }
+//   export async function callApi(reqURL,reqMethod,reqData){
+//     try{
+//         let apiResponse = null;
+//         if(reqMethod && reqURL){
+//             if(reqMethod === REQ_METHOD_GET){
+//                 apiResponse = await api.get(reqURL);
+//             }else if(reqMethod === REQ_METHOD_POST){
+//                 if(reqData && Object.keys(reqData).length > 0){
+//                     apiResponse= await api.post(reqURL,reqData);
+//                 }else{
+//                     console.log("POST DATA NOT PROVIDED");
+//                 }
+//             }else if(reqMethod === REQ_METHOD_PUT){
+//                 if(reqData && Object.keys(reqData).length > 0){
+//                     apiResponse = await api.put(reqURL,reqData);
+//                 }else{
+//                     console.log("PUT DATA NOT PROVIDED");
+//                 }
+//             }else if(reqMethod === REQ_METHOD_DELETE){
+//                 apiResponse = await api.delete(reqURL);
+//             }else{
+//                 console.log(reqMethod,reqURL,reqData);
+//             }
+//         }
+//         return apiResponse;
+//     }catch(err){
+//         console.log(err);
+//         return err;
+//     }
+//   }

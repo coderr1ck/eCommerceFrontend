@@ -1,5 +1,6 @@
 // import BannerComponent from '../components/homePage/BannerComponent.jsx';
 import ProductCard from '../components/product/ProductCard.jsx';
+import ProductCardShimmer from '../components/product/ProductCardShimmer.jsx';
 import { useEffect, useState } from "react";
 import IconPanel from "../components/homePage/ServiceIconsPanel.jsx";
 import ImageGrid from "../components/homePage/ImageGrid.jsx";
@@ -12,7 +13,7 @@ const HomePage=()=>{
     const  get_data = async () =>{
         console.log(products);
         const res = await api.get('products');
-        await setProduct(res?.data);
+        // await setProduct(res?.data);
     } 
     useEffect(()=>{
        get_data();  
@@ -27,7 +28,9 @@ const HomePage=()=>{
             <h1 className="col-span-full text-xl md:text-[38px] font-semibold font-[Jost]">OUR TRENDY <span className="font-bold">PRODUCTS</span></h1>
             { Array.isArray(products) && products.length > 0 ? products.map((prod)=>{
                 return <ProductCard  key={prod.id} item={prod}/>
-            }) : <h1>Loading..</h1>
+            }) : new Array(8).fill("").map((tab,idx)=>{
+                return <ProductCardShimmer key={idx} />
+            })
         }
         </section>
         <section className="flex flex-col justify-center items-center">

@@ -10,16 +10,15 @@ import InputBox from "../../components/shared/form/InputBox";
 import FormButton from "../../components/shared/form/FormButton";
 import {LOGIN_URL} from "../../utils/requestConfig";
 import { LOGIN_VALIDATION_CONFIG } from "../../utils/form-validators/authValidators";
-import { REQ_METHOD_POST } from "../../utils/requestConfig";
 import ActionLink from "../../components/shared/form/ActionLink";
 
-// import { get_login_token } from "../utils/helper.js";
+import authApi from "../../services/authApi";
 
 
 
 
 const LoginPage = () =>{
-    
+  const login = (reqData)=>authApi.post(LOGIN_URL,reqData);
   const redirectTo = '/'
   const redirectWithData = false;  
   const {errorState,setErrorState,formData,setFormData,isSubmitting,handleFormSubmit} = useFormState(LOGIN_CONFIG?.formState,{});
@@ -47,7 +46,7 @@ const LoginPage = () =>{
                             (e)=>{
                                 e.preventDefault();
                                 try{
-                                handleFormSubmit(LOGIN_URL,REQ_METHOD_POST,formData,LOGIN_VALIDATION_CONFIG,redirectTo,redirectWithData);
+                                handleFormSubmit(login,formData,LOGIN_VALIDATION_CONFIG,redirectTo,redirectWithData);
                                 }catch(err){
                                 console.log(err);
                                 }
