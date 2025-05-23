@@ -8,6 +8,10 @@ import ErrorPage from '../components/shared/ErrorPage.jsx';
 import HomePage from '../pages/HomePage.jsx';
 import LoginPage from '../pages/auth/LoginPage.jsx';
 import RegisterPage from '../pages/auth/RegisterPage.jsx';
+import {Clothify} from '../App.jsx';
+import ProfilePage from '../pages/ProfilePage.jsx';
+import ProtectedRoutes from './ProtectedRoutes.jsx';
+import { Outlet } from 'react-router-dom';
 
 export const routerConfig = createBrowserRouter([
   {
@@ -17,7 +21,7 @@ export const routerConfig = createBrowserRouter([
     children: [
       {
         path: "/",
-        // element: <ProtectedRoute children={<Outlet/>}/>,
+        element: <Clothify/>,
         errorElement: <></>,
         children: [
           {
@@ -27,51 +31,57 @@ export const routerConfig = createBrowserRouter([
             children: [],
           },
           {
-            path: "/cart",
-            element: <CartPage/>,
-            errorElement: <></>,
-            children: [],
-          },
-          // {
-          //   path: "/profile",
-          //   element: <UserProfile/>,
-          //   errorElement: <></>,
-          //   children: [],
-          // },
-          {
-            path: "/search/:search",
-            element: <ProductFilterPage/>,
-            errorElement: <></>,
-            children: [],
-          },
-          {
-            path: "/product/:id",
-            element: <ProductDetailsPage/>,
-            errorElement: <></>,
-            children: [],
-          },
-          {
-            path: "/checkout",
-            element: <CheckOutPage/>,
-            errorElement: <></>,
-            children: [],
-          },
+            path: "/",
+            element:<ProtectedRoutes><Outlet/></ProtectedRoutes>,
+            children: [
+              {
+                path: "/cart",
+                element: <CartPage/>,
+                errorElement: <></>,
+                children: [],
+              },
+              {
+                path: "/profile",
+                element: <ProfilePage/>,
+                errorElement: <></>,
+                children: [],
+              },
+              {
+                path: "/search/:search",
+                element: <ProductFilterPage/>,
+                errorElement: <></>,
+                children: [],
+              },
+              {
+                path: "/product/:id",
+                element: <ProductDetailsPage/>,
+                errorElement: <></>,
+                children: [],
+              },
+              {
+                path: "/checkout",
+                element: <CheckOutPage/>,
+                errorElement: <></>,
+                children: [],
+              },
+          ]
+          }
         ],
-      }
-    ],
-  },
-  {
+      },
+      {
         path: "/login",
         element: <LoginPage/>,
         errorElement: <></>,
         children: [],
-  },
-  {
+      },
+      {
         path: "/register",
         element: <RegisterPage/>,
         errorElement: <></>,
         children: [],
       },
+    ],
+  },
   {
     path:'*',
     element:<ErrorPage/>

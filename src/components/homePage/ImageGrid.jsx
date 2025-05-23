@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 import { CiImageOn } from "react-icons/ci";
-import api from "../../services/api";
+import imagesApi from "../../services/imagesApi";
 
 export const SquareImageContainer = (imgSrc)=>{
   return (<img className='aspect-square object-cover ' src={`${imgSrc}`}/>)
@@ -17,8 +17,8 @@ const ImageGrid = () => {
   const [images,setImages] = useState(null);
     const  get_data = async () =>{
         console.log(images);
-        const res = await api.get('products');
-        // await setImages(res?.data);
+        const res = await imagesApi.get('products');
+        setImages(res?.data);
     } 
     useEffect(()=>{
        get_data();
@@ -26,7 +26,7 @@ const ImageGrid = () => {
     },[])
   return (
     <section className="bg-white h-auto w-screen max-w-screen-xl grid gap-2 p-6 py-8 items-center justify-evenly grid-rows-4 grid-cols-3 md:px-16 md:grid-rows-3 md:grid-cols-4 lg:px-24 lg:grid-rows-2 lg:grid-cols-6">
-         {Array.isArray(images) && images.length > 0 ? images.map((img)=>{
+         {Array.isArray(images) && images.length > 0 ? images.slice(8).map((img)=>{
                 return  SquareImageContainer(img?.image)
             }) : new Array(12).fill("").map((tab,idx)=>{
                 return <ImageShimmerCard key={idx}/>

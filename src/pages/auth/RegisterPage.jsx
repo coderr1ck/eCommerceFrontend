@@ -53,7 +53,7 @@ const RegisterPage = () =>{
                             })}  
                             <div className=' border border-gray-200  '></div>
                             {SIGNUP_CONFIG?.formConfig?.sso_buttons?.map((btn)=>{
-                                  return <FormButton key={btn?.key} text={btn?.text} type={btn?.type} style={btn?.style} beforeIcon={btn?.icon} />
+                                return <ActionLink key={btn.key} element={<FormButton text={btn?.text} type={btn?.type} style={btn?.style} beforeIcon={btn?.icon} />} link={btn?.link}></ActionLink>
                             })}  
                             {SIGNUP_CONFIG?.formConfig?.links?.map((link)=>{
                                   return <ActionLink key={link?.key} element={link?.element} link={link?.link} />

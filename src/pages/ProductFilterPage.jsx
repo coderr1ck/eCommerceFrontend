@@ -1,10 +1,8 @@
 import React from 'react'
-// import FilterHead from './filterSubComponents/FilterHead';
-// import FilterHead2 from './filterSubComponents/FilterHead2';
 import ProductCard from '../components/product/ProductCard';
 import { useState,useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-// import { get_data_api } from '../utils/helper';
+import productApi  from '../services/productApi';
 
 const ProductFilterPage = () => {
     const {search} = useParams();
@@ -16,17 +14,26 @@ const ProductFilterPage = () => {
     const [price,setPrice] = useState(null);
     const [sortBy,setsortBy] = useState(null);
 
-    const  get_data = async (currentPage,categoryVal) =>{
-        // const data =await get_data_api("api/products/?page="+currentPage+"&search="+search+"&price="+price+"&sort="+sortBy+"&category="+categoryVal); 
-        // alert(data?.results);
-        // await setTotalPages(Math.ceil(data?.count / 20));
-        // await setItems(data?.results);
-
+    const  getProductsBySearch = async (search) =>{
+        const data = await productApi.get("/products/search?q="+search);
+        if(data && data.status === 200){
+          setItems(data?.data?.products);
+        }
     } 
-    const  get_Category_data = async () =>{
-      const dataCat =await get_data_api("api/productCategory/?search="+search);
-      console.log("DATA ___:",dataCat?.results);
-      await setCategory(dataCat?.results);
+
+    const  getProductsByCategory = async (category) =>{
+        const data = await productApi.get("/products/category/"+category);
+        if(data && data.status === 200){
+          setItems(data?.data?.products);
+        }
+    } 
+
+    const  getCategoryData = async () =>{
+      const categoryData = await productApi.get("/products/categories"); 
+      if(categoryData && categoryData.status === 200){
+          console.log("Category Data : ",categoryData?.data);
+            setCategory(categoryData?.data);
+        }
     } 
 
     const handlePageChange = (page) => {
@@ -36,8 +43,7 @@ const ProductFilterPage = () => {
     console.log(items,search,currentPage);
 
     useEffect(()=>{
-        get_data(currentPage,categoryVal);
-        console.log("State variables:");
+       getProductsBySearch(search);
     },[categoryVal,currentPage,price,sortBy])
 
     useEffect(()=>{
@@ -47,7 +53,7 @@ const ProductFilterPage = () => {
   },[search])
 
     useEffect(()=>{
-      get_Category_data();
+      getCategoryData();
     },[search])
 
   return (
@@ -78,7 +84,7 @@ const ProductFilterPage = () => {
           <form action="">
           <ul class="py-4">
               {category ? category.map((obj)=>{
-                return <li><input checked={categoryVal.includes(obj?.product_type)} type="checkbox" onChange={()=>setCategoryVal(!categoryVal.includes(obj?.product_type) ? [obj?.product_type,...categoryVal] : categoryVal.filter(a=>a!==obj?.product_type))} class="mr-2"/>{obj?.product_type}</li>
+                return <li>{obj?.slug}</li>
               }):<></>}
               
           </ul>

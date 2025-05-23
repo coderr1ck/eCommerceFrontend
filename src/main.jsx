@@ -4,11 +4,14 @@ import './index.css'
 import { routerConfig } from './routes/AppRouterConfig';
 import { RouterProvider } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
+import AuthContextWrapper from './context/AuthContextProvider.jsx';
 
 const root = createRoot(document.getElementById('root'));
 root.render(
   <>
-  <RouterProvider router={routerConfig}/>
+  <AuthContextWrapper>    
+    <RouterProvider router={routerConfig}/>
+  </AuthContextWrapper>
   <ToastContainer/>
   </>
 )

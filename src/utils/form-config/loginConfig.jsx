@@ -1,6 +1,8 @@
 
 import { FcGoogle } from "react-icons/fc";
 import { brandConfig } from "./brandConfig";
+const auth_uri = import.meta.env.VITE_BACKEND_AUTH_URI;
+
 
 export const LOGIN_CONFIG = {
        brand: brandConfig,
@@ -18,7 +20,13 @@ export const LOGIN_CONFIG = {
                 {key:3,type:"submit",text:"Login"}
             ],
             sso_buttons:[
-                {key:4,text:"Login with Google", icon:<FcGoogle size={20}/>, style:'bg-white outline outline-black/30 hover:outline-black'}
+                { 
+                    key:4,
+                    text:"Login with Google", 
+                    icon:<FcGoogle size={20}/>, 
+                    style:'bg-white outline outline-black/30 hover:outline-black w-full',
+                    link: `${auth_uri}/api/auth/google`,
+                }
             ],
             links:[
                 {

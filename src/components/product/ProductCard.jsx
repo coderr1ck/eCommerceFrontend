@@ -4,8 +4,8 @@ const ProductCard =({item})=>{
     console.log(item);
     return(
         <div className="group w-full flex-col overflow-hidden bg-white relative flex max-w-60 max-h-[22rem]  border border-gray-100 shadow-lg">
-            <a className="relative flex h-80 w-full overflow-hidden" href={"/product/"+item.id}>
-              <img className="absolute top-0 right-0 h-full w-full object-cover object-top " src={ item.image } alt="product image" />
+            <a className="relative flex h-80 w-full overflow-hidden" href={"/product/"+item?.id}>
+              <img className="absolute top-0 right-0 h-full w-full object-cover object-top " src={ item?.thumbnail } alt="product image" />
               <div className="absolute bottom-0 mb-4 flex w-full justify-center space-x-4">
               </div>
         

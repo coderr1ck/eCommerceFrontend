@@ -8,17 +8,15 @@ import { useFormState } from "../../utils/custom-hooks";
 import { LOGIN_CONFIG } from "../../utils/form-config/loginConfig";
 import InputBox from "../../components/shared/form/InputBox";
 import FormButton from "../../components/shared/form/FormButton";
-import {LOGIN_URL} from "../../utils/requestConfig";
 import { LOGIN_VALIDATION_CONFIG } from "../../utils/form-validators/authValidators";
 import ActionLink from "../../components/shared/form/ActionLink";
-
-import authApi from "../../services/authApi";
-
+import { AuthContext } from "../../context/AuthContextProvider";
+import { useContext } from "react";
 
 
 
 const LoginPage = () =>{
-  const login = (reqData)=>authApi.post(LOGIN_URL,reqData);
+  const {login} = useContext(AuthContext);
   const redirectTo = '/'
   const redirectWithData = false;  
   const {errorState,setErrorState,formData,setFormData,isSubmitting,handleFormSubmit} = useFormState(LOGIN_CONFIG?.formState,{});
@@ -60,7 +58,7 @@ const LoginPage = () =>{
                             })}  
                             <div className=' border border-gray-200  '></div>
                             {LOGIN_CONFIG?.formConfig?.sso_buttons?.map((btn)=>{
-                                  return <FormButton key={btn?.key} text={btn?.text} type={btn?.type} style={btn?.style} beforeIcon={btn?.icon} />
+                                  return <ActionLink key={btn.key} element={<FormButton text={btn?.text} type={btn?.type} style={btn?.style} beforeIcon={btn?.icon} />} link={btn?.link}></ActionLink>
                             })}  
                             {LOGIN_CONFIG?.formConfig?.links?.map((link)=>{
                                   return <ActionLink key={link?.key} element={link?.element} link={link?.link} />

@@ -8,5 +8,7 @@ export const SIGNUP_URL = 'api/auth/signup';
 export const FORGOT_PASS_URL = 'api/auth/forgot-password-code';
 export const VERIFY_PASS_CODE_URL = 'api/auth/verify-forgot-password-code';
 export const RESET_PASS_URL = 'api/auth/reset-password';
+export const VERIFY_AUTH_URL = 'api/auth/validate';
+export const LOGOUT_URL = 'api/auth/logout';
 
 export const ERROR_RESPONSE = 'Something went wrong';

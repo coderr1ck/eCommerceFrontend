@@ -6,14 +6,15 @@ import IconPanel from "../components/homePage/ServiceIconsPanel.jsx";
 import ImageGrid from "../components/homePage/ImageGrid.jsx";
 import HeroSection from "../components/homePage/HeroSection.jsx";
 import CategoryCard from "../components/homePage/CategoryCard.jsx";
-import api from '../services/api.js';
+import productApi from '../services/productApi.js';
 
 const HomePage=()=>{
     const [products,setProduct] = useState([]);
     const  get_data = async () =>{
         console.log(products);
-        const res = await api.get('products');
-        // await setProduct(res?.data);
+        const res = await productApi.get('products?limit=20');
+        console.log(res?.data);
+        setProduct(res?.data?.products);
     } 
     useEffect(()=>{
        get_data();  
