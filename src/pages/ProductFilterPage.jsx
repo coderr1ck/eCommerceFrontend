@@ -87,7 +87,7 @@ const ProductFilterPage = () => {
                 return <li>{obj?.slug}</li>
               }):<></>}
               
-          </ul>
+          </ul> 
         </form> 
         </div>
         {console.log(categoryVal)}

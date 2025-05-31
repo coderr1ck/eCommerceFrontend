@@ -46,6 +46,7 @@ const ProductDetailsPage = () => {
   const [activeTab, setActiveTab] = useState('details');
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
     async function fetchProduct() {
       try {
         const { data, status } = await productApi.get(`/products/${id}`);
@@ -60,15 +61,16 @@ const ProductDetailsPage = () => {
     }
     fetchProduct();
   }, [id]);
-
-  if (!product) return <p className="text-center py-10 text-base sm:text-lg"><ProductSkeleton/></p>;
-
+  
   const discountedPrice = Math.round(
     product?.price - (product?.price * product?.discountPercentage) / 100
   );
 
+  if (!product) return <ProductSkeleton/>;
+
+
   return (
-    <main className="max-w-screen-lg mx-auto px-4 sm:px-6 lg:px-8 py-6 font-poppins">
+    <main className="w-full  max-w-screen-lg mx-auto px-4 sm:px-6 lg:px-8 py-6 font-poppins ">
       <nav className="text-xs sm:text-sm text-gray-500 mb-4">
         {product?.category && `${product?.category} >`} {product?.brand && `${product?.brand} >`} {' '}
         <span className="text-gray-700 font-medium">{product?.title}</span>  
@@ -81,7 +83,7 @@ const ProductDetailsPage = () => {
             <img
               src={mainImage}
               alt={product?.title}
-              className="absolute inset-0 w-full h-full object-contain"
+              className="absolute inset-0 min-h-md min-w-md w-full h-full max-h-md max-w-md object-contain"
             />
           </div>
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
@@ -167,7 +169,7 @@ const ProductDetailsPage = () => {
           {/* Tabbed Section */}
         </aside>
 
-        <section className="md:col-span-2 bg-white shadow-md rounded-lg p-4 sm:p-6">    
+        <aside className="md:col-span-2 bg-white shadow-md rounded-lg p-4 sm:p-6">    
           <div className="mt-6">
             <div className="flex border-b">
               <button
@@ -226,7 +228,8 @@ const ProductDetailsPage = () => {
                 )}
             </div>
           </div>
-        </section>
+        </aside>
+
       </div>
     </main>
   );

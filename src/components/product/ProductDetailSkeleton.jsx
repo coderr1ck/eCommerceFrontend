@@ -1,6 +1,6 @@
 const ProductSkeleton = () => {
   return (
-    <div className="animate-pulse  px-6 py-8 max-w-6xl mx-auto md:mx-44 space-y-10">
+    <div className="w-full animate-pulse  px-6 py-8 max-w-6xl mx-auto md:mx-44 space-y-10">
 
       {/* Top Section: Image + Info */}
       <div className="flex flex-col lg:flex-row gap-8 md:gap-16">

@@ -1,10 +1,11 @@
-
+import { Link } from "react-router-dom";
 
 const ProductCard =({item})=>{
     console.log(item);
     return(
+      <Link to={"/product/"+item?.id}>
         <div className="group w-full flex-col overflow-hidden bg-white relative flex max-w-60 max-h-[22rem]  border border-gray-100 shadow-lg">
-            <a className="relative flex h-80 w-full overflow-hidden" href={"/product/"+item?.id}>
+            <div className="relative flex h-80 w-full overflow-hidden" >
               <img className="absolute top-0 right-0 h-full w-full object-cover object-top " src={ item?.thumbnail } alt="product image" />
               <div className="absolute bottom-0 mb-4 flex w-full justify-center space-x-4">
               </div>
@@ -17,11 +18,11 @@ const ProductCard =({item})=>{
                   <i className="uil uil-shopping-cart-alt text-xl "></i>
                 </button>
               </div>
-            </a>
+            </div>
             <div className="mt-4 ">
-              <a href={"/product/"+item?.id}>
+              <div>
                 <h5 className="pl-6 pr-3 tracking-tight text-gray-500 overflow-clip h-7">{ item?.title }</h5>
-              </a>
+              </div>
               <div className="mb-5 pl-6">
                 <p>
                   <span className="text-sm font-bold text-gray-900 pr-1">Rs. { item?.price}</span>
@@ -31,6 +32,7 @@ const ProductCard =({item})=>{
               </div>
             </div>
           </div>  
+          </Link>
     );
 }
 

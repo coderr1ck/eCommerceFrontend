@@ -2,10 +2,15 @@
 import { createContext , useEffect, useState} from "react";
 import {LOGIN_URL} from "../utils/requestConfig";
 import authApi from "../services/authApi";
-import { VERIFY_AUTH_URL ,LOGOUT_URL} from "../utils/requestConfig";
+import { VERIFY_AUTH_URL ,REFRESH_TOKEN_URL,LOGOUT_URL} from "../utils/requestConfig";
 import { toast } from "react-toastify";
+const INTERVAL = 10 * 60 * 1000; // 10 minute
 
-export const AuthContext = createContext(null);
+export const AuthContext = createContext({
+    user : null,
+    isAuthenticated : false,
+    loading : true,
+});
 
 
 const AuthContextWrapper = ({children}) => {
@@ -22,7 +27,14 @@ const AuthContextWrapper = ({children}) => {
                 setIsAuthenticated(true);
             }
         }catch(err){
-            console.log(err);
+            try{
+                const refresh = await authApi.get(REFRESH_TOKEN_URL);
+                if(refresh && refresh.status === 200){
+                    checkAuth();
+                }
+            }catch(err){
+                console.log(err);
+            }
         }finally{
             setLoading(false);
         }
@@ -30,9 +42,12 @@ const AuthContextWrapper = ({children}) => {
 
     useEffect(() => {
         checkAuth();
+        const interval = setInterval(() => {
+            checkAuth();
+        }, INTERVAL); // Check every 10 minute
+        return () => clearInterval(interval);
     },[]);
 
-        
     const login = async (reqData) => {
         try{
             const res = await authApi.post(LOGIN_URL,reqData);
