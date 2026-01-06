@@ -12,6 +12,8 @@ import {Clothify} from '../App.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
 import ProtectedRoutes from './ProtectedRoutes.jsx';
 import { Outlet } from 'react-router-dom';
+import AdminPanel from '../pages/adminpanel/AdminPanel.jsx';
+import PaymentPage from '../pages/PaymentPage.jsx';
 
 export const routerConfig = createBrowserRouter([
   {
@@ -29,6 +31,12 @@ export const routerConfig = createBrowserRouter([
             element: <HomePage/>,
             errorElement: <></>,
             children: [],
+          },
+          {
+            path:"/admin",
+            element:<AdminPanel/>,
+            errorElement:<></>,
+            children:[],
           },
           {
             path: "/",
@@ -64,6 +72,12 @@ export const routerConfig = createBrowserRouter([
                 errorElement: <></>,
                 children: [],
               },
+              {
+                path: "/payment",
+                element: <PaymentPage/>,
+                errorElement: <></>,
+                children: [],
+              }
           ]
           }
         ],

@@ -14,8 +14,8 @@ export const AuthContext = createContext({
 
 
 const AuthContextWrapper = ({children}) => {
-    const [user, setUser] = useState(null);
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [user, setUser] = useState("user");
+    const [isAuthenticated, setIsAuthenticated] = useState(true);
     const [loading, setLoading] = useState(true);
 
     async function checkAuth(){

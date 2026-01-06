@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaRegBell } from "react-icons/fa";
+import { FaRegHeart } from "react-icons/fa";
 import { CiSearch } from "react-icons/ci";
 import { MdOutlineShoppingCart } from "react-icons/md";
 import { LuCircleUserRound } from "react-icons/lu";
@@ -72,7 +72,7 @@ const Navbar = () => {
 
       <div className="flex gap-2 font-Poppins text-md md:text-xl items-center ">
         <Link to={'/login'}><Button isActive={!loading && !isAuthenticated}  style={"hidden md:flex hover:bg-white px-2 py-1 text-black rounded-md"}  icon={<MdLogin />} text={'Login'} ></Button></Link>
-        <Link to={'/notifications'}><Button isActive={!loading && isAuthenticated} style={"hidden md:flex hover:bg-white p-2 text-black rounded-full"} icon={<FaRegBell />} text={''}></Button></Link>
+        <Link to={'/wishlist'}><Button isActive={!loading && isAuthenticated} style={"hidden md:flex hover:bg-white p-2 text-black rounded-full"} icon={<FaRegHeart />} text={''}></Button></Link>
         <Link to={'/cart'}><Button isActive={!loading && isAuthenticated}  style={"hidden md:flex hover:bg-white p-2 text-black rounded-full"}  icon={<MdOutlineShoppingCart size={22}/>} text={''}></Button></Link>
         <Link to={'/profile'}><Button isActive={!loading && isAuthenticated}  style={"hidden md:flex hover:bg-white p-2 text-black rounded-full"}  icon={<LuCircleUserRound size={22}/>} text={''}></Button></Link>
         {/* //logout logic on profile page */}

@@ -228,9 +228,11 @@ const CheckOutPage = () => {
                     </a>
                   </div>
                   <div class="flex items-center justify-between ">
+                    <Link to={"/payment"} className="h-full w-full">
                     <button class="block w-full py-4 font-bold text-center text-gray-100 uppercase bg-blue-500 rounded-md hover:bg-blue-600">
                       Proceed to Payment{" "}
                     </button>
+                    </Link>
                   </div>
                 </div>
               </div>

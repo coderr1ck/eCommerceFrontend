@@ -3,6 +3,7 @@ import ProductCard from '../components/product/ProductCard';
 import { useState,useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import productApi  from '../services/productApi';
+import Checkbox from '../components/shared/form/CheckBox';
 
 const ProductFilterPage = () => {
     const {search} = useParams();
@@ -13,6 +14,15 @@ const ProductFilterPage = () => {
     const [categoryVal ,setCategoryVal] = useState([]);
     const [price,setPrice] = useState(null);
     const [sortBy,setsortBy] = useState(null);
+
+     const [checkedItems, setCheckedItems] = useState({});
+
+    const handleCheckboxChange = (label, isChecked) => {
+    setCheckedItems(prev => ({
+      ...prev,
+      [label]: isChecked
+    }));
+  };
 
     const  getProductsBySearch = async (search) =>{
         const data = await productApi.get("/products/search?q="+search);
@@ -31,7 +41,7 @@ const ProductFilterPage = () => {
     const  getCategoryData = async () =>{
       const categoryData = await productApi.get("/products/categories"); 
       if(categoryData && categoryData.status === 200){
-          console.log("Category Data : ",categoryData?.data);
+          // console.log("Category Data : ",categoryData?.data);
             setCategory(categoryData?.data);
         }
     } 
@@ -40,11 +50,12 @@ const ProductFilterPage = () => {
       setCurrentPage(page);
     };
 
-    console.log(items,search,currentPage);
+
+    // console.log(items,search,currentPage);
 
     useEffect(()=>{
        getProductsBySearch(search);
-    },[categoryVal,currentPage,price,sortBy])
+    },[search])
 
     useEffect(()=>{
       setCategoryVal([]);
@@ -57,10 +68,8 @@ const ProductFilterPage = () => {
     },[search])
 
   return (
-<main className="relative">
+<main className="relative mt-4">
   {console.log("Search Keyword:",search)}
-  {/* <FilterHead searchKeyword={search}/> */}
-  {/* <FilterHead2/> */}
   <section class="px-6 hidden md:block sticky top-0 z-10"  key={2}>
         <div class="flex flex-row h-12  bg-base-300 items-center justify-between  pt-2 px-6">
         <header class="footer-title">FILTERS</header> 
@@ -73,7 +82,7 @@ const ProductFilterPage = () => {
                 </div>
             </div>
 </section>
-{console.log("Sort Balue : "+sortBy)}
+{console.log("Sort Value : "+sortBy)}
 <section class="h-max w-screen grid grid-cols-2 lg:grid-cols-5 grid-rows-1  md:gap-5  lg:py-2 lg:px-6 "  key={3}>
 
         <section class="hidden md:flex flex-col bg-base-300 w-full max-w-64  items-start justify-start "  key={4}>
@@ -82,12 +91,16 @@ const ProductFilterPage = () => {
         <div class="flex flex-col h-fit  bg-base-300  px-8 self-start w-full"  key={6}>
           <header class="footer-title pt-4">CATEGORIES</header>
           <form action="">
-          <ul class="py-4">
-              {category ? category.map((obj)=>{
-                return <li>{obj?.slug}</li>
+          <div class="py-4">
+              {category ? category.map((item,idx)=>{
+                return <Checkbox
+                key={idx}
+                label={item?.name}
+                onChange={(isChecked) => handleCheckboxChange(item?.slug, isChecked)}
+              />
               }):<></>}
-              
-          </ul> 
+              {console.log("Checked Item : ",checkedItems)}
+          </div> 
         </form> 
         </div>
         {console.log(categoryVal)}

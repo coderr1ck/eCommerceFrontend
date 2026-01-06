@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 
 const ProductCard =({item})=>{
-    console.log(item);
+    // console.log(item);
     return(
       <Link to={"/product/"+item?.id}>
         <div className="group w-full flex-col overflow-hidden bg-white relative flex max-w-60 max-h-[22rem]  border border-gray-100 shadow-lg">
