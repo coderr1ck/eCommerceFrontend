@@ -28,7 +28,7 @@ export const API_ENDPOINTS = {
 
   // Orders
   orders: {
-    list: '/api/v1/orders',
+    list: '/api/v1/orders/me',
     create: '/api/v1/orders',
     items: (orderId) => `/api/v1/orders/items/${orderId}`,
   },

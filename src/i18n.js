@@ -33,7 +33,8 @@ const resources = {
       emailRequired: "Email is required",
       emailInvalid: "Invalid email address",
       passwordRequired: "Password is required",
-      passwordMinLength: "Password must be at least 6 characters",
+      passwordMinLength: "Password must be at least 8 characters",
+      passwordInvalidPattern: "Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character. ",
       
       // Register Page
       registerTitle: "Create Account",
@@ -298,8 +299,8 @@ const resources = {
       emailRequired: "ईमेल आवश्यक है",
       emailInvalid: "अमान्य ईमेल पता",
       passwordRequired: "पासवर्ड आवश्यक है",
-      passwordMinLength: "पासवर्ड कम से कम 6 अक्षर का होना चाहिए",
-      
+      passwordMinLength: "पासवर्ड कम से कम 8 अक्षर का होना चाहिए",
+      passwordInvalidPattern: "पासवर्ड में कम से कम एक बड़ा अक्षर (A-Z), एक छोटा अक्षर (a-z), एक अंक (0-9) और एक विशेष वर्ण (@$!%*?&) होना चाहिए",
       // Register Page
       registerTitle: "खाता बनाएं",
       registerSubtitle: "हमसे जुड़ें और खरीदारी शुरू करें",

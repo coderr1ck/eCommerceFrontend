@@ -38,11 +38,16 @@ function Register() {
       newErrors.email = t('emailInvalid');
     }
 
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@#$!%*?&]{8,}$/;
+
     if (!password) {
       newErrors.password = t('passwordRequired');
-    } else if (password.length < 6) {
+    } else if (password.length < 8) {
       newErrors.password = t('passwordMinLength');
+    } else if (!passwordRegex.test(password)) {
+      newErrors.password = t('passwordInvalidPattern');
     }
+
 
     if (!confirmPassword) {
       newErrors.confirmPassword = t('confirmPasswordRequired');
