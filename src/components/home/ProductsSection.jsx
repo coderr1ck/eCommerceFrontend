@@ -3,18 +3,25 @@ import Container from '../ui/Container';
 import Button from '../ui/Button';
 import ProductCard from '../ui/ProductCard';
 import { useProducts } from '../../hooks/useProducts';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import useCartStore from '../../stores/useCartStore';
+import { useAuth } from '../../context/AuthContext';
 
 function ProductsSection() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
   const { products, isLoading, error, refetch } = useProducts({});
   const addItem = useCartStore((state) => state.addItem);
   const getItemQuantity = useCartStore((state) => state.getItemQuantity);
   const isInCart = useCartStore((state) => state.isInCart);
 
   const handleAddToCart = (product) => {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
     return addItem({
       id: product.id,
       name: product.name,
@@ -25,17 +32,22 @@ function ProductsSection() {
   };
 
   const handleProductClick = (productId) => {
-    console.log('Navigate to product:', productId);
+    navigate(`/product/${productId}`);
   };
 
   return (
     <section className="py-16">
       <Container>
-        <div className="text-center mb-12">
-          <h2 className="text-2xl md:text-3xl font-bold text-text mb-3">
-            {t('ourProducts')}
-          </h2>
-          <p className="text-muted">{t('productsSubtitle')}</p>
+        <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
+          <div>
+            <h2 className="text-3xl font-bold text-text tracking-tight mb-2">
+              {t('ourProducts')}
+            </h2>
+            <p className="text-muted text-lg">{t('productsSubtitle')}</p>
+          </div>
+          <Button variant="ghost" size="sm" className="hidden md:inline-flex" onClick={()=>navigate("/shop")}>
+            {t('viewMore')} <span className="ml-2">→</span>
+          </Button>
         </div>
 
         {error && (
@@ -59,6 +71,7 @@ function ProductsSection() {
                 id={product.id}
                 title={product.name}
                 price={product.price}
+                image={product?.primaryImageUrl}
                 category={product.category}
                 stock={product.stock}
                 isInCart={isInCart(product.id)}

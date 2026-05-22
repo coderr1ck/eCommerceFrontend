@@ -59,7 +59,7 @@ function Drawer({ isOpen, onClose }) {
   const userNavItems = [
     { to: '/', icon: Home, label: t('home') },
     { to: '/shop', icon: ShoppingBag, label: t('shop') },
-    { to: '/cart', icon: ShoppingCart, label: t('cart'), badge: itemCount > 0 ? itemCount : null },
+    { to: '/cart', icon: ShoppingCart, label: t('cart'), badge: itemCount > 0 ? itemCount : null , requireAuth:true},
     { to: '/orders', icon: Package, label: t('myOrders'), requireAuth: true },
   ];
 

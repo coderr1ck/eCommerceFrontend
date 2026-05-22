@@ -43,9 +43,9 @@ function Input({
           disabled={disabled}
           required={required}
           className={`
-            w-full px-4 py-2.5 rounded-md border transition-colors duration-200
-            bg-surface text-text placeholder:text-muted
-            focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent
+            w-full px-4 py-3 rounded-xl border transition-all duration-200
+            bg-background/50 text-text placeholder:text-muted hover:bg-surface
+            focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-surface
             disabled:bg-gray-100 disabled:cursor-not-allowed
             ${Icon ? 'pl-10' : ''}
             ${showToggle ? 'pr-10' : ''}

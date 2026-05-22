@@ -1,30 +1,23 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ImageOff, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import Button from './Button';
+import FallbackImage from './FallbackImage';
 
 function ProductCardSkeleton() {
   return (
-    <div className="bg-surface rounded-lg shadow-md overflow-hidden animate-pulse">
-      <div className="aspect-square bg-gray-200" />
-      <div className="p-4">
-        <div className="h-4 w-16 bg-gray-200 rounded mb-2" />
-        <div className="h-5 w-full bg-gray-200 rounded mb-2" />
-        <div className="h-6 w-20 bg-gray-200 rounded mb-3" />
-        <div className="h-9 w-full bg-gray-200 rounded" />
+    <div className="bg-surface rounded-xl border border-border/50 overflow-hidden animate-pulse">
+      <div className="aspect-square bg-gray-100" />
+      <div className="p-5">
+        <div className="h-3 w-16 bg-gray-200 rounded-full mb-3" />
+        <div className="h-5 w-3/4 bg-gray-200 rounded mb-2" />
+        <div className="h-6 w-1/3 bg-gray-200 rounded mb-4" />
+        <div className="h-10 w-full bg-gray-200 rounded-lg" />
       </div>
     </div>
   );
 }
 
-function FallbackImage() {
-  return (
-    <div className="w-full h-full bg-gray-100 flex flex-col items-center justify-center text-muted">
-      <ImageOff size={48} strokeWidth={1.5} />
-      <span className="text-sm mt-2">No Image</span>
-    </div>
-  );
-}
 
 function ProductCard({ 
   id,
@@ -85,54 +78,56 @@ function ProductCard({
 
   return (
     <div 
-      className="bg-surface rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+      className="group bg-surface rounded-xl border border-border/50 overflow-hidden hover:shadow-soft hover:border-primary/20 transition-all duration-300 cursor-pointer flex flex-col h-full"
       onClick={handleCardClick}
     >
-      <div className="aspect-square overflow-hidden bg-gray-100 relative">
+      <div className="aspect-square overflow-hidden bg-surface relative flex items-center justify-center border-b border-border/30">
         {imageError || !image ? (
-          <FallbackImage />
+          <FallbackImage className="w-full h-full bg-surface flex flex-col items-center justify-center text-muted" />
         ) : (
           <img
             src={image}
             alt={title}
-            className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-500 ease-out"
             onError={() => setImageError(true)}
             loading="lazy"
           />
         )}
-        {isOutOfStock && (
-          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-            <span className="bg-error text-white px-3 py-1 rounded-full text-sm font-medium">
+        
+        {/* Overlay badges */}
+        <div className="absolute top-3 left-3 flex flex-col gap-2">
+          {isOutOfStock && (
+            <span className="bg-error/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-bold shadow-sm">
               {t('outOfStock')}
             </span>
-          </div>
-        )}
-        {!isOutOfStock && stock <= 5 && (
-          <div className="absolute top-2 right-2">
-            <span className="bg-warning text-white px-2 py-0.5 rounded-full text-xs font-medium">
+          )}
+          {!isOutOfStock && stock <= 5 && (
+            <span className="bg-warning/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-bold shadow-sm">
               {t('lowStock', { count: stock })}
             </span>
-          </div>
-        )}
+          )}
+        </div>
       </div>
       
-      <div className="p-4">
-        {category && (
-          <span className="inline-block text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded mb-2">
-            {category}
-          </span>
-        )}
-        
-        <h3 className="text-text font-medium text-lg mb-2 truncate" title={title}>
-          {title}
-        </h3>
-        
-        <p className="text-secondary font-bold text-xl mb-3">₹{price?.toLocaleString('en-IN')}</p>
+      <div className="p-5 flex flex-col flex-grow">
+        <div className="mb-auto">
+          {category && (
+            <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-muted mb-2">
+              {category}
+            </span>
+          )}
+          
+          <h3 className="text-text font-medium text-base mb-1 line-clamp-2 leading-snug group-hover:text-primary transition-colors" title={title}>
+            {title}
+          </h3>
+          
+          <p className="text-text font-bold text-lg mb-4">₹{price?.toLocaleString('en-IN')}</p>
+        </div>
         
         <Button 
           variant={showAdded ? 'secondary' : isOutOfStock || !canAddMore ? 'outline' : 'primary'} 
           size="sm" 
-          className="w-full"
+          className="w-full mt-auto font-semibold py-2.5 rounded-lg shadow-sm"
           onClick={handleAddToCart}
           disabled={isOutOfStock || !canAddMore}
         >

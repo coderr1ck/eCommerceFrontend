@@ -13,7 +13,6 @@ function OrderDetails() {
   const { t } = useTranslation();
   const { orderId } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
   const [order, setOrder] = useState(null);
 
   const { 
@@ -24,29 +23,23 @@ function OrderDetails() {
     fetchOrders 
   } = useOrders();
 
-  // Redirect if not authenticated
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate('/login');
-    }
-  }, [isAuthenticated, navigate]);
 
   // Fetch order details and items
   useEffect(() => {
-    if (isAuthenticated && orderId) {
+    if (orderId) {
       // Fetch order items
       fetchOrderItems(orderId);
       
       // Fetch order to get status and total
       // We'll search for this specific order
-      fetchOrders({ query: orderId.substring(0, 8), size: 1 }).then((data) => {
+      fetchOrders().then((data) => {
         const foundOrder = data?.content?.find(o => o.id === orderId);
         if (foundOrder) {
           setOrder(foundOrder);
         }
       });
     }
-  }, [orderId, isAuthenticated]);
+  }, [orderId]);
 
   const columns = [
     {
@@ -74,9 +67,7 @@ function OrderDetails() {
     },
   ];
 
-  if (!isAuthenticated) {
-    return null;
-  }
+
 
   return (
     <div className="min-h-screen bg-background py-8">

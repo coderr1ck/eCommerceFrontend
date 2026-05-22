@@ -1,14 +1,14 @@
 function FormCard({ title, subtitle, children, className = '' }) {
   return (
     <div className={`w-full max-w-md mx-auto ${className}`}>
-      <div className="bg-surface rounded-lg shadow-lg p-8">
+      <div className="bg-surface rounded-2xl shadow-soft border border-border/30 p-8 md:p-10">
         {(title || subtitle) && (
-          <div className="text-center mb-6">
+          <div className="text-center mb-8">
             {title && (
-              <h1 className="text-2xl font-bold text-text mb-2">{title}</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight text-text mb-2">{title}</h1>
             )}
             {subtitle && (
-              <p className="text-muted">{subtitle}</p>
+              <p className="text-muted text-sm">{subtitle}</p>
             )}
           </div>
         )}

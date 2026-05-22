@@ -14,7 +14,6 @@ import { useAuth } from '../context/AuthContext';
 function Orders() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(0);
 
@@ -26,23 +25,14 @@ function Orders() {
     fetchOrders 
   } = useOrders();
 
-  // Redirect if not authenticated
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate('/login');
-    }
-  }, [isAuthenticated, navigate]);
-
   // Fetch orders when filters change
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchOrders({
-        page: currentPage,
-        size: 10,
-        query: searchQuery,
-      });
-    }
-  }, [currentPage, searchQuery, isAuthenticated]);
+    fetchOrders({
+      page: currentPage,
+      size: 10,
+      query: searchQuery,
+    });
+  }, [currentPage, searchQuery]);
 
   const handleSearch = (query) => {
     setSearchQuery(query);
@@ -121,9 +111,7 @@ function Orders() {
     },
   ];
 
-  if (!isAuthenticated) {
-    return null;
-  }
+
 
   return (
     <div className="min-h-screen bg-background py-8">

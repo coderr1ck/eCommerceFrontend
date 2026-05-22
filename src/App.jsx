@@ -15,6 +15,10 @@ import Payment from './pages/Payment';
 import Orders from './pages/Orders';
 import OrderDetails from './pages/OrderDetails';
 import ManageProducts from './pages/admin/ManageProducts';
+import EditProduct from './pages/admin/EditProduct';
+import ProductDetails from './pages/ProductDetails';
+import ProtectedRoute from './components/auth/ProtectedRoute';
+import AdminRoute from './components/auth/AdminRoute';
 
 
 function HomePage() {
@@ -48,12 +52,22 @@ function AppContent() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/shop" element={<Shop />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/payment/:orderId" element={<Payment />} />
-          <Route path="/orders" element={<Orders />} />
-          <Route path="/orders/:orderId" element={<OrderDetails />} />
-          <Route path="/admin/products" element={<ManageProducts />} />
+          <Route path="/product/:id" element={<ProductDetails />} />
+          
+          {/* Protected Routes (Logged in users only) */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/payment/:orderId" element={<Payment />} />
+            <Route path="/orders" element={<Orders />} />
+            <Route path="/orders/:orderId" element={<OrderDetails />} />
+          </Route>
+          
+          {/* Admin Routes */}
+          <Route element={<AdminRoute />}>
+            <Route path="/admin/products" element={<ManageProducts />} />
+            <Route path="/admin/products/:id/edit" element={<EditProduct />} />
+          </Route>
         </Routes>
       </main>
       

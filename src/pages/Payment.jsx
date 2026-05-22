@@ -4,10 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, CreditCard, Banknote, Loader2, CheckCircle } from 'lucide-react';
 import Container from '../components/ui/Container';
 import Button from '../components/ui/Button';
-import Input from '../components/ui/Input';
 import { useAuth } from '../context/AuthContext';
 import { getOrders, initiatePayment, razorpayCallback } from '../services/api';
-import { generateObjectId } from '../utils/generateId';
 import useCartStore from '../stores/useCartStore';
 
 // Load Razorpay script dynamically
@@ -30,7 +28,7 @@ function Payment() {
   const { orderId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, isLoading: authLoading, user } = useAuth();
+  const { user } = useAuth();
   const clearCart = useCartStore((state) => state.clearCart);
 
   // Get order data from navigation state (passed from Checkout)
@@ -40,20 +38,13 @@ function Payment() {
   const [isLoadingOrder, setIsLoadingOrder] = useState(!orderFromState);
   const [orderError, setOrderError] = useState(null);
 
-  const [amount, setAmount] = useState(orderFromState?.orderTotal?.toString() || '');
-  const [isOnlinePayment, setIsOnlinePayment] = useState(false);
-  const [amountError, setAmountError] = useState('');
+  const [isOnlinePayment, setIsOnlinePayment] = useState(true);
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [paymentError, setPaymentError] = useState(null);
 
-  // Redirect to login if not authenticated
-  useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      navigate('/login', { state: { from: `/payment/${orderId}` } });
-    }
-  }, [isAuthenticated, authLoading, navigate, orderId]);
+
 
   // Fetch order details only if not passed from Checkout
   const fetchOrder = useCallback(async () => {
@@ -76,8 +67,6 @@ function Payment() {
       }
       
       setOrder(orderData);
-      // Pre-fill amount with order total
-      setAmount(orderData.orderTotal?.toString() || '');
     } catch (error) {
       console.error('Failed to fetch order:', error);
       setOrderError(error.response?.data?.message || t('failedToLoadOrder'));
@@ -87,85 +76,66 @@ function Payment() {
   }, [orderId, orderFromState, t]);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchOrder();
-    }
-  }, [isAuthenticated, fetchOrder]);
-
-  const validateAmount = () => {
-    const numAmount = parseFloat(amount);
-    
-    if (!amount || isNaN(numAmount)) {
-      setAmountError(t('amountRequired'));
-      return false;
-    }
-    
-    if (numAmount <= 0) {
-      setAmountError(t('amountInvalid'));
-      return false;
-    }
-
-    setAmountError('');
-    return true;
-  };
+    fetchOrder();
+  }, [fetchOrder]);
 
   const handlePayment = async () => {
-    if (!validateAmount()) return;
-
     setIsProcessing(true);
     setPaymentError(null);
 
     try {
-      const paymentId = generateObjectId();
-      const numAmount = parseFloat(amount);
-
+      // 1. Prepare payload matching PaymentRequest from backend OpenAPI spec
       const paymentPayload = {
         orderId,
-        paymentId,
-        amount: numAmount,
-        onlinePayment: isOnlinePayment,
+        paymentMode: isOnlinePayment ? 'ONLINE' : 'COD'
       };
 
+      // 2. Initiate Payment (backend creates Razorpay Order if ONLINE)
       const response = await initiatePayment(paymentPayload);
 
       if (isOnlinePayment) {
-        // Handle Razorpay payment
+        // 3. Handle Razorpay Modal Flow
         const scriptLoaded = await loadRazorpayScript();
         
         if (!scriptLoaded) {
           throw new Error(t('razorpayLoadFailed'));
         }
 
+        // We use the Razorpay API Key from the response, fallback to env variable if not provided
+        const rzpKey = response.key || response.rzp_key || import.meta.env.VITE_RAZORPAY_KEY_ID;
+
         const options = {
-          key: response.rzp_key,
-          amount: response.amount * 100, // Razorpay expects amount in paise
+          key: rzpKey,
+          amount: response.amount ? response.amount * 100 : (order?.orderTotal * 100), // Expected in paise
           currency: response.currency || 'INR',
-          order_id: response.orderId,
-          name: 'AgroShop',
+          order_id: response.orderId, // backend returns the Razorpay order ID here
+          name: 'Your E-Commerce Store',
           description: `Payment for Order ${orderId}`,
           prefill: {
             name: user?.username || '',
             email: user?.email || '',
           },
           handler: async function (razorpayResponse) {
-            // Payment successful - call backend callback API
+            // 4. Payment successful on frontend -> verify securely on backend
             try {
+              setIsProcessing(true);
+              
               await razorpayCallback({
-                orderId: razorpayResponse.razorpay_order_id,
+                orderId: razorpayResponse.razorpay_order_id, // Backend expects Razorpay Order ID here
                 paymentId: razorpayResponse.razorpay_payment_id,
                 signature: razorpayResponse.razorpay_signature,
               });
               
+              // 5. Verification Success
               setPaymentSuccess(true);
-              clearCart();
+              clearCart(); // ensure cart is definitely clear
               
-              // Redirect after showing success message
               setTimeout(() => {
                 navigate(`/orders/${orderId}`);
               }, 2000);
             } catch (callbackError) {
               console.error('Payment callback failed:', callbackError);
-              setPaymentError(t('paymentFailed'));
+              setPaymentError("Payment verification failed. Please contact support.");
               setIsProcessing(false);
             }
           },
@@ -186,11 +156,10 @@ function Payment() {
         });
         razorpay.open();
       } else {
-        // Offline payment - success immediately
+        // COD - Immediate Success
         setPaymentSuccess(true);
         clearCart();
         
-        // Redirect after showing success message
         setTimeout(() => {
           navigate(`/orders/${orderId}`);
         }, 2000);
@@ -202,7 +171,7 @@ function Payment() {
     }
   };
 
-  if (authLoading || isLoadingOrder) {
+  if (isLoadingOrder) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -246,7 +215,6 @@ function Payment() {
   return (
     <div className="min-h-screen bg-background py-8">
       <Container>
-        {/* Back button */}
         <Button
           variant="ghost"
           className="mb-6 flex items-center gap-2"
@@ -256,16 +224,13 @@ function Payment() {
           {t('backToOrders')}
         </Button>
 
-        {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-text mb-2">{t('payment')}</h1>
           <p className="text-muted">{t('paymentSubtitle')}</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Payment Form */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Order Summary Card */}
             <div className="bg-surface rounded-lg border border-muted/20 p-6">
               <h2 className="font-semibold text-text text-lg mb-4">{t('orderSummary')}</h2>
               
@@ -276,21 +241,15 @@ function Payment() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted">{t('orderTotal')}</span>
-                  <span className="text-text font-semibold">
+                  <span className="text-text font-semibold text-lg text-primary">
                     ₹{(order?.orderTotal || 0).toLocaleString('en-IN')}
                   </span>
                 </div>
                 {order?.paidAmount > 0 && (
                   <>
-                    <div className="flex justify-between">
-                      <span className="text-muted">{t('paidAmount')}</span>
-                      <span className="text-success">
-                        ₹{(order?.paidAmount || 0).toLocaleString('en-IN')}
-                      </span>
-                    </div>
                     <div className="flex justify-between border-t border-muted/20 pt-3">
                       <span className="text-muted">{t('remainingAmount')}</span>
-                      <span className="text-primary font-semibold">
+                      <span className="text-text font-semibold">
                         ₹{remainingAmount.toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -299,36 +258,10 @@ function Payment() {
               </div>
             </div>
 
-            {/* Payment Amount */}
-            <div className="bg-surface rounded-lg border border-muted/20 p-6">
-              <h2 className="font-semibold text-text text-lg mb-4">{t('paymentAmount')}</h2>
-              
-              <Input
-                label={t('amountToPay')}
-                type="number"
-                value={amount}
-                onChange={(e) => {
-                  setAmount(e);
-                  setAmountError('');
-                }}
-                placeholder={t('enterAmount')}
-                error={amountError}
-                disabled={isProcessing}
-                min="1"
-                step="0.01"
-              />
-              
-              <p className="text-xs text-muted mt-2">
-                {t('partialPaymentNote')}
-              </p>
-            </div>
-
-            {/* Payment Method */}
             <div className="bg-surface rounded-lg border border-muted/20 p-6">
               <h2 className="font-semibold text-text text-lg mb-4">{t('selectPaymentMethod')}</h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Offline Payment */}
                 <button
                   type="button"
                   onClick={() => setIsOnlinePayment(false)}
@@ -341,12 +274,11 @@ function Payment() {
                 >
                   <Banknote className={`h-8 w-8 mx-auto mb-2 ${!isOnlinePayment ? 'text-primary' : 'text-muted'}`} />
                   <p className={`font-medium ${!isOnlinePayment ? 'text-primary' : 'text-text'}`}>
-                    {t('offlinePayment')}
+                    Cash on Delivery
                   </p>
-                  <p className="text-xs text-muted mt-1">{t('offlinePaymentDesc')}</p>
+                  <p className="text-xs text-muted mt-1">Pay when you receive the order</p>
                 </button>
 
-                {/* Online Payment */}
                 <button
                   type="button"
                   onClick={() => setIsOnlinePayment(true)}
@@ -359,9 +291,9 @@ function Payment() {
                 >
                   <CreditCard className={`h-8 w-8 mx-auto mb-2 ${isOnlinePayment ? 'text-primary' : 'text-muted'}`} />
                   <p className={`font-medium ${isOnlinePayment ? 'text-primary' : 'text-text'}`}>
-                    {t('onlinePayment')}
+                    Pay Online
                   </p>
-                  <p className="text-xs text-muted mt-1">{t('onlinePaymentDesc')}</p>
+                  <p className="text-xs text-muted mt-1">Secure via Razorpay</p>
                 </button>
               </div>
             </div>
@@ -385,14 +317,13 @@ function Payment() {
                 </>
               ) : (
                 <>
-                  {isOnlinePayment ? t('payWithRazorpay') : t('confirmPayment')}
-                  {amount && ` - ₹${parseFloat(amount).toLocaleString('en-IN')}`}
+                  {isOnlinePayment ? "Proceed to Pay" : "Confirm COD Order"}
+                  {` - ₹${(order?.orderTotal || 0).toLocaleString('en-IN')}`}
                 </>
               )}
             </Button>
           </div>
 
-          {/* Info Panel */}
           <div className="lg:col-span-1">
             <div className="bg-surface rounded-lg border border-muted/20 p-6 sticky top-24">
               <h2 className="font-semibold text-text text-lg mb-4">{t('paymentInfo')}</h2>
@@ -401,21 +332,21 @@ function Payment() {
                 <div className="flex items-start gap-3">
                   <Banknote className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-text">{t('offlinePayment')}</p>
-                    <p>{t('offlinePaymentInfo')}</p>
+                    <p className="font-medium text-text">Cash on Delivery</p>
+                    <p>Please keep exact change ready for the delivery partner.</p>
                   </div>
                 </div>
                 
                 <div className="flex items-start gap-3">
                   <CreditCard className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-text">{t('onlinePayment')}</p>
-                    <p>{t('onlinePaymentInfo')}</p>
+                    <p className="font-medium text-text">Online Payment</p>
+                    <p>We accept all major Credit Cards, Debit Cards, and UPI via Razorpay.</p>
                   </div>
                 </div>
 
                 <div className="border-t border-muted/20 pt-4">
-                  <p className="text-xs">{t('securePaymentNote')}</p>
+                  <p className="text-xs">Your payment details are fully encrypted and securely processed.</p>
                 </div>
               </div>
             </div>

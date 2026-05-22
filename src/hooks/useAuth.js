@@ -3,12 +3,13 @@ import { login as loginApi, logout as logoutApi, getMe, getGoogleAuthUrl } from 
 
 export function useAuthActions() {
   const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const isAuthenticated = !!user;
   const role = user?.role || null;
 
+  console.log(user,isLoading,error,isAuthenticated);
   const fetchUser = useCallback(async () => {
     try {
       setIsLoading(true);

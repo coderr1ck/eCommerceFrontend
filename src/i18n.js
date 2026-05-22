@@ -91,7 +91,7 @@ const resources = {
       shop: "Shop",
       myOrders: "My Orders",
       orders: "Orders",
-      manageProducts: "Manage Products",
+      manageProducts: "Products",
       payments: "Payments",
       user: "User",
       

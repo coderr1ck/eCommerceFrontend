@@ -6,9 +6,13 @@ import ProductCard from '../components/ui/ProductCard';
 import SearchBar from '../components/ui/SearchBar';
 import Pagination from '../components/ui/Pagination';
 import Button from '../components/ui/Button';
+import { useNavigate } from 'react-router-dom';
 import { useProducts } from '../hooks/useProducts';
 import { useCategories } from '../hooks/useCategories';
 import useCartStore from '../stores/useCartStore';
+import { useAuth } from '../context/AuthContext';
+import { useLocation } from 'react-router-dom';
+import CategorySidebar from '../components/shop/CategorySidebar';
 
 function Shop() {
   const { t } = useTranslation();
@@ -16,6 +20,9 @@ function Shop() {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
   
   const addItem = useCartStore((state) => state.addItem);
   const getItemQuantity = useCartStore((state) => state.getItemQuantity);
@@ -27,7 +34,12 @@ function Shop() {
     isLoading, 
     error, 
     fetchProducts 
-  } = useProducts();
+  } = useProducts({ 
+    page: currentPage,
+    size: 12,
+    query: searchQuery,
+    categoryId: selectedCategory
+  });
 
   const { 
     categories, 
@@ -40,15 +52,7 @@ function Shop() {
     fetchCategories(); // Fetch all categories
   }, []);
 
-  // Fetch products when filters change
-  useEffect(() => {
-    fetchProducts({
-      page: currentPage,
-      size: 12,
-      query: searchQuery,
-      categoryId: selectedCategory,
-    });
-  }, [currentPage, searchQuery, selectedCategory]);
+
 
   const handleSearch = (query) => {
     setSearchQuery(query);
@@ -72,56 +76,6 @@ function Shop() {
     setCurrentPage(0);
   };
 
-  const CategorySidebar = ({ className = '' }) => (
-    <div className={className}>
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold text-text">{t('categories')}</h3>
-        {selectedCategory && (
-          <button
-            onClick={clearFilters}
-            className="text-xs text-primary hover:underline"
-          >
-            {t('clearAll')}
-          </button>
-        )}
-      </div>
-      
-      <div className="space-y-1">
-        <button
-          onClick={() => handleCategorySelect(null)}
-          className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-            !selectedCategory
-              ? 'bg-primary/10 text-primary font-medium'
-              : 'text-text hover:bg-muted/10'
-          }`}
-        >
-          {t('allCategories')}
-        </button>
-        
-        {categoriesLoading ? (
-          <div className="space-y-2 px-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-8 bg-muted/20 rounded animate-pulse" />
-            ))}
-          </div>
-        ) : (
-          categories.map((category) => (
-            <button
-              key={category.id}
-              onClick={() => handleCategorySelect(category.id)}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                selectedCategory === category.id
-                  ? 'bg-primary/10 text-primary font-medium'
-                  : 'text-text hover:bg-muted/10'
-              }`}
-            >
-              {category.name}
-            </button>
-          ))
-        )}
-      </div>
-    </div>
-  );
 
   return (
     <div className="min-h-screen bg-background py-8">
@@ -164,7 +118,13 @@ function Shop() {
                 <X className="h-5 w-5 text-muted" />
               </button>
             </div>
-            <CategorySidebar />
+            <CategorySidebar 
+              categories={categories}
+              categoriesLoading={categoriesLoading}
+              selectedCategory={selectedCategory}
+              onSelectCategory={handleCategorySelect}
+              onClearFilters={clearFilters}
+            />
           </div>
         )}
 
@@ -172,7 +132,13 @@ function Shop() {
           {/* Desktop Sidebar */}
           <aside className="hidden sm:block w-64 flex-shrink-0">
             <div className="sticky top-4 p-4 bg-surface rounded-lg border border-muted/20">
-              <CategorySidebar />
+              <CategorySidebar 
+                categories={categories}
+                categoriesLoading={categoriesLoading}
+                selectedCategory={selectedCategory}
+                onSelectCategory={handleCategorySelect}
+                onClearFilters={clearFilters}
+              />
             </div>
           </aside>
 
@@ -226,17 +192,26 @@ function Shop() {
                     id={product.id}
                     title={product.name}
                     price={product.price}
+                    image={product?.primaryImageUrl}
                     category={product.category}
                     stock={product.stock}
                     isInCart={isInCart(product.id)}
                     cartQuantity={getItemQuantity(product.id)}
-                    onAddToCart={() => addItem({
-                      id: product.id,
-                      name: product.name,
-                      price: product.price,
-                      category: product.category,
-                      stock: product.stock,
-                    })}
+                    onClick={(id) => navigate(`/product/${id}`)}
+                    onAddToCart={() => {
+                      if (!isAuthenticated) {
+                        navigate('/login', { state: { from: location } });
+                        return;
+                      }
+                      addItem({
+                        id: product.id,
+                        name: product.name,
+                        price: product.price,
+                        category: product.category,
+                        stock: product.stock,
+                        primaryImageUrl: product.primaryImageUrl
+                      });
+                    }}
                   />
                 ))}
               </div>

@@ -6,6 +6,12 @@ export const API_ENDPOINTS = {
     create: '/api/v1/products',
     update: (id) => `/api/v1/products/${id}`,
     delete: (id) => `/api/v1/products/${id}`,
+    images: {
+      upload: (id) => `/api/v1/products/images/upload/${id}`,
+      update: (id, imageId) => `/api/v1/products/images/update/${id}/${imageId}`,
+      setPrimary: (id, imageId) => `/api/v1/products/images/set-primary/${id}/${imageId}`,
+      delete: (id, imageId) => `/api/v1/products/images/${id}/${imageId}`,
+    },
   },
 
   // Categories
@@ -36,7 +42,21 @@ export const API_ENDPOINTS = {
   // Payments
   payments: {
     initiate: '/api/v1/payments/initiate',
-    status: (paymentId) => `/api/v1/payments/status/${paymentId}`,
     callback: '/api/v1/payments/callback/razorpay',
+  },
+
+  // Cart
+  cart: {
+    get: '/api/v1/cart',
+    add: '/api/v1/cart/items',
+    update: (itemId) => `/api/v1/cart/items/${itemId}`,
+    remove: (itemId) => `/api/v1/cart/items/${itemId}`,
+  },
+  address: {
+    getAll: '/api/v1/address/me',
+    create: '/api/v1/address',
+    getById: (id) => `/api/v1/address/${id}`,
+    update: (id) => `/api/v1/address/${id}`,
+    delete: (id) => `/api/v1/address/${id}`,
   },
 };

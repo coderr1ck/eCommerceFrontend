@@ -5,21 +5,21 @@ import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft, AlertCircle } from 'lucide
 import Container from '../components/ui/Container';
 import Button from '../components/ui/Button';
 import useCartStore from '../stores/useCartStore';
-import { useAuth } from '../context/AuthContext';
+import FullScreenLoader from '../components/ui/FullScreenLoader';
+import OrderSummaryCard from '../components/ui/OrderSummaryCard';
 
 function Cart() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
   const [stockError, setStockError] = useState(null);
   const { 
     items, 
     removeItem, 
     incrementQuantity, 
     decrementQuantity, 
-    clearCart,
     getTotal,
-    getItemCount 
+    getItemCount,
+    isInitialized
   } = useCartStore();
 
   const handleIncrement = (itemId) => {
@@ -31,15 +31,15 @@ function Cart() {
   };
 
   const handleCheckout = () => {
-    if (isAuthenticated) {
-      navigate('/checkout');
-    } else {
-      navigate('/login', { state: { from: '/checkout' } });
-    }
+    navigate('/checkout');
   };
 
   const total = getTotal();
   const itemCount = getItemCount();
+
+  if (!isInitialized) {
+    return <FullScreenLoader/>;
+  }
 
   if (items.length === 0) {
     return (
@@ -79,9 +79,6 @@ function Cart() {
               {itemCount} {itemCount === 1 ? t('item') : t('items')}
             </p>
           </div>
-          <Button variant="outline" onClick={clearCart} className="text-error hover:bg-error/10">
-            {t('clearCart')}
-          </Button>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -170,34 +167,20 @@ function Cart() {
 
           {/* Order Summary */}
           <div className="lg:col-span-1">
-            <div className="bg-surface rounded-lg border border-muted/20 p-6 sticky top-24">
-              <h2 className="font-semibold text-text text-lg mb-4">{t('orderSummary')}</h2>
-              
-              <div className="space-y-3 mb-6">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted">{t('subtotal')}</span>
-                  <span className="text-text">₹{total.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted">{t('shipping')}</span>
-                  <span className="text-success">{t('free')}</span>
-                </div>
-                <div className="border-t border-muted/20 pt-3">
-                  <div className="flex justify-between font-semibold">
-                    <span className="text-text">{t('total')}</span>
-                    <span className="text-primary text-lg">₹{total.toLocaleString('en-IN')}</span>
-                  </div>
-                </div>
-              </div>
-
+            <OrderSummaryCard
+              items={items}
+              total={total}
+              itemCount={itemCount}
+              showItems={false}
+              className="sticky top-24"
+            >
               <Button className="w-full" size="lg" onClick={handleCheckout}>
                 {t('proceedToCheckout')}
               </Button>
-
               <p className="text-xs text-muted text-center mt-4">
                 {t('taxIncluded')}
               </p>
-            </div>
+            </OrderSummaryCard>
           </div>
         </div>
       </Container>

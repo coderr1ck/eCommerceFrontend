@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect } from 'react';
 import { useAuthActions } from '../hooks/useAuth';
+import useCartStore from '../stores/useCartStore';
 
 const AuthContext = createContext(null);
 
@@ -19,6 +20,18 @@ export function AuthProvider({ children }) {
     };
     checkAuth();
   }, []);
+
+  // Sync Cart with Auth State
+  useEffect(() => {
+    // We only want to interact with the cart if auth has finished loading
+    if (!auth.isLoading) {
+      if (auth.isAuthenticated) {
+        useCartStore.getState().initCart();
+      } else {
+        useCartStore.getState().resetCart();
+      }
+    }
+  }, [auth.isAuthenticated, auth.isLoading]);
 
   return (
     <AuthContext.Provider value={auth}>

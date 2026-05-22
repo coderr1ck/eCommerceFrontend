@@ -108,6 +108,40 @@ export const deleteProduct = async (id) => {
   return response.data;
 };
 
+// --- Product Images ---
+
+export const uploadProductImage = async (id, files) => {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append('files', file);
+  }
+  const response = await api.post(API_ENDPOINTS.products.images.upload(id), formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 30000, // 30s timeout for file uploads
+  });
+  return response.data;
+};
+
+export const updateProductImage = async (id, imageId, file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await api.put(API_ENDPOINTS.products.images.update(id, imageId), formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 30000,
+  });
+  return response.data;
+};
+
+export const setProductImagePrimary = async (id, imageId) => {
+  const response = await api.put(API_ENDPOINTS.products.images.setPrimary(id, imageId));
+  return response.data;
+};
+
+export const deleteProductImage = async (id, imageId) => {
+  const response = await api.delete(API_ENDPOINTS.products.images.delete(id, imageId));
+  return response.data;
+};
+
 // ===========================================
 // CATEGORIES
 // ===========================================
@@ -203,5 +237,52 @@ export const getGoogleAuthUrl = () => {
   return `${import.meta.env.VITE_API_BASE_URL}${API_ENDPOINTS.auth.google}`;
 };
 
+// ===========================================
+// CART
+// ===========================================
+
+export const getCart = async () => {
+  const response = await api.get(API_ENDPOINTS.cart.get);
+  return response.data;
+};
+
+export const addToCart = async (cartItemRequest) => {
+  const response = await api.post(API_ENDPOINTS.cart.add, cartItemRequest);
+  return response.data;
+};
+
+export const updateCartItem = async (itemId, quantity) => {
+  const response = await api.put(API_ENDPOINTS.cart.update(itemId), { quantity });
+  return response.data;
+};
+
+export const removeFromCart = async (itemId) => {
+  const response = await api.delete(API_ENDPOINTS.cart.remove(itemId));
+  return response.data;
+};
+
+// ==========================================
+// ADDRESS API
+// ==========================================
+
+export const getMyAddresses = async () => {
+  const response = await api.get(API_ENDPOINTS.address.getAll);
+  return response.data;
+};
+
+export const createAddress = async (addressData) => {
+  const response = await api.post(API_ENDPOINTS.address.create, addressData);
+  return response.data;
+};
+
+export const updateAddress = async (id, addressData) => {
+  const response = await api.put(API_ENDPOINTS.address.update(id), addressData);
+  return response.data;
+};
+
+export const deleteAddress = async (id) => {
+  const response = await api.delete(API_ENDPOINTS.address.delete(id));
+  return response.data;
+};
 
 export default api;

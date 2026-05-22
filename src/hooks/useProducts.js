@@ -6,7 +6,15 @@ import {
   deleteProduct as deleteProductApi
 } from '../services/api';
 
-export function useProducts(initialParams = {}) {
+export function useProducts(params = {}) {
+  const {
+    page = 0,
+    size = 10,
+    query = '',
+    categoryId = '',
+    skipInit = false
+  } = params;
+
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState({
     pageNumber: 0,
@@ -19,21 +27,21 @@ export function useProducts(initialParams = {}) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const fetchProducts = useCallback(async (params = {}) => {
+  const fetchProducts = useCallback(async (manualParams) => {
     try {
       setIsLoading(true);
       setError(null);
       
       const queryParams = {
-        page: params.page ?? initialParams.page ?? 0,
-        size: params.size ?? initialParams.size ?? 10,
-        query: params.query ?? '',
-        categoryId: params.categoryId ?? initialParams.categoryId ?? '',
+        page: manualParams?.page ?? page,
+        size: manualParams?.size ?? size,
+        query: manualParams?.query ?? query,
+        categoryId: manualParams?.categoryId ?? categoryId,
       };
 
       // Remove empty params
       Object.keys(queryParams).forEach(key => {
-        if (queryParams[key] === '' || queryParams[key] === undefined) {
+        if (queryParams[key] === '' || queryParams[key] === undefined || queryParams[key] === null) {
           delete queryParams[key];
         }
       });
@@ -57,7 +65,7 @@ export function useProducts(initialParams = {}) {
     } finally {
       setIsLoading(false);
     }
-  }, [initialParams.page, initialParams.size, initialParams.categoryId]);
+  }, [page, size, query, categoryId]);
 
   const createProduct = useCallback(async (productData) => {
     try {
@@ -104,8 +112,10 @@ export function useProducts(initialParams = {}) {
   }, []);
 
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    if (!skipInit) {
+      fetchProducts();
+    }
+  }, [fetchProducts, skipInit]);
 
   const clearError = useCallback(() => {
     setError(null);

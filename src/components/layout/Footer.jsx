@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Leaf, Mail, Phone } from 'lucide-react';
+import { ShoppingBag, Mail, Phone } from 'lucide-react';
 import Container from '../ui/Container';
 
 function Footer() {
@@ -13,8 +13,8 @@ function Footer() {
           {/* About Section */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <Leaf className="text-primary" size={24} />
-              <span className="text-lg font-bold">{t('brand')}</span>
+              <ShoppingBag className="text-primary" size={24} />
+              <span className="text-lg font-bold tracking-tight">{t('brand')}</span>
             </div>
             <p className="text-gray-400 text-sm leading-relaxed">
               {t('footerAboutText')}

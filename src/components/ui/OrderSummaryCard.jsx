@@ -13,7 +13,8 @@ function OrderSummaryCard({
   paidAmount,
   orderId,
   showItems = true,
-  className = '' 
+  className = '',
+  children
 }) {
   const { t } = useTranslation();
 
@@ -95,13 +96,15 @@ function OrderSummaryCard({
 
         {/* Final Total */}
         {orderTotal === undefined && (
-          <div className="border-t border-muted/20 pt-3">
+          <div className="border-t border-muted/20 pt-3 mb-6">
             <div className="flex justify-between font-semibold">
               <span className="text-text">{t('total')}</span>
               <span className="text-primary text-lg">₹{displayTotal.toLocaleString('en-IN')}</span>
             </div>
           </div>
         )}
+
+        {children}
       </div>
     </div>
   );
