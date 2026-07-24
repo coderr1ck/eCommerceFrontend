@@ -8,6 +8,8 @@ import useCartStore from '../stores/useCartStore';
 import FullScreenLoader from '../components/ui/FullScreenLoader';
 import OrderSummaryCard from '../components/ui/OrderSummaryCard';
 
+/* show ui that redirects to login if not logged in  */
+
 function Cart() {
   const { t } = useTranslation();
   const navigate = useNavigate();

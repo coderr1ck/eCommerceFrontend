@@ -1,6 +1,8 @@
 import axios from 'axios';
 import { API_ENDPOINTS } from '../config/api.config';
 
+console.log(import.meta.env.VITE_API_BASE_URL);
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 10000,
